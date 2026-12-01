@@ -16,6 +16,7 @@ Pixel Tag is a fast, no-signup QR studio. Pick a type, customize the code, and d
 - Optional center logo: upload an image to place inside the code (quality is locked to Max while a logo is added, with a wider quiet zone and a compact logo area so scanner apps read it reliably)
 - Frames: add a "SCAN ME" style caption below the code (Caption, Label, or Box style) with your own text up to 20 characters, in the QR and background colors; included in the preview, every download, copied image, and recent codes
 - Download as PNG, JPG, or SVG (SVG keeps the center logo embedded and scales to any size)
+- PDF print sheets: business card (85 × 55 mm), A6 flyer (105 × 148 mm), or A4 sticker sheet with 12 copies of the current code; includes your colors, center logo, and caption frame without stretching. Uses a 1024px QR image independently of the image-size setting. Print at actual size / 100% to preserve the intended dimensions.
 - Copy the QR image straight to the clipboard
 - Recent codes: the last 8 downloaded codes are saved on your device only; each size, quality, color, content, and center-logo combination is kept separately, with the logo visible in its preview and restored when selected; tracked website codes appear with their original link and a picture of the original (untracked) code; restoring a code always starts with Track scans turned off
 - Batch generation: upload a CSV (a `content` column plus optional `name` column, or content in the first column; up to 500 rows) and download every code as a ZIP of PNG or SVG files

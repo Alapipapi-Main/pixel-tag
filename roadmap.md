@@ -4,7 +4,7 @@ Numbered update sequence, continuing across sessions. Show only a few numbers at
 
 ## Up next (not yet shown or done)
 - 8 (medium): Batch generation from CSV (PNG + SVG ZIP) — DONE
-- 9 (small): PDF print sheet
+- 9 (small): PDF print sheet — DONE
 
 - 7 (big): Scan tracking with short links + dashboard (device-linked, no sign-up) — DONE
 

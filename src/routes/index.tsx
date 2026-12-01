@@ -43,6 +43,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import pixeltagLogo from "@/assets/pixeltag-logo.png";
 import { BatchGenerator } from "@/components/BatchGenerator";
+import { PrintSheetExport } from "@/components/PrintSheetExport";
+import { createPrintSheet, type PrintLayout } from "@/lib/print-sheet";
 import { cn } from "@/lib/utils";
 
 type QrType = "url" | "text" | "wifi" | "email" | "phone" | "vcard" | "sms" | "whatsapp";
@@ -294,16 +296,16 @@ function PixelTagHome() {
   };
   const validation = useMemo(() => validateForm(qrType, form), [qrType, form]);
 
-  const renderQrImage = async (payload: string) => {
+  const renderQrImage = async (payload: string, size = qrSize) => {
     let result = await QRCode.toDataURL(payload, {
-      width: qrSize,
+      width: size,
       margin: logoDataUrl ? 4 : 2,
       errorCorrectionLevel: logoDataUrl ? "H" : quality,
       color: { dark: qrColor, light: backgroundColor },
     });
     if (logoDataUrl) {
       try {
-        result = await composeQrWithLogo(result, logoDataUrl, qrSize);
+        result = await composeQrWithLogo(result, logoDataUrl, size);
       } catch {
         // plain code
       }
@@ -462,6 +464,22 @@ function PixelTagHome() {
       void addToHistory();
     } catch {
       showToast("Could not create that file", "error");
+    }
+  };
+
+  const downloadPrintSheet = async (layout: PrintLayout) => {
+    if (!qrDataUrl || !qrPayload || !validation.valid) return;
+    try {
+      const image = await renderQrImage(qrPayload, 1024);
+      const blob = await createPrintSheet(image, layout);
+      await saveTrackedLink();
+      const url = URL.createObjectURL(blob);
+      triggerDownload(url, `pixel-tag-${qrType}-${layout}.pdf`);
+      window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
+      void addToHistory();
+      showToast("PDF downloaded", "success");
+    } catch {
+      showToast("Could not create the PDF. Try again.", "error");
     }
   };
 
@@ -816,6 +834,7 @@ function PixelTagHome() {
                       <Button type="button" size="xl" variant="outline" className="min-w-0" onClick={clearFields}>
                         <RotateCcw className="size-4 shrink-0" /> <span className="whitespace-normal leading-tight">Clear</span>
                       </Button>
+                      <PrintSheetExport disabled={!qrDataUrl || !validation.valid} onDownload={downloadPrintSheet} />
                     </div>
                   </div>
                 </section>
