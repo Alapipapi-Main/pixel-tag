@@ -25,7 +25,7 @@ Pixel Tag is a fast, no-signup QR studio. Pick a type, customize the code, and d
 - Clear all fields
 - Input validation (URL, Wi-Fi, email, phone, contact card, SMS, and WhatsApp)
 - Dark and light mode
-- Responsive layout: the introduction, stats, Recent codes, and generator stay stacked in the same order. At desktop widths (1024px and above), the header, main content, and footer fill the viewport edge to edge with no maximum width or outer side gaps. Phones and tablets retain side spacing; color fields and QR buttons adapt to their available space without clipping.
+- Responsive layout: the centered introduction, stats, Recent codes, and generator stay stacked in the same order on phones, small desktop windows, and large desktop screens; the main content expands up to 1600px on wide displays instead of staying narrow in the center, while color fields and QR buttons adapt to their available space without clipping
 - SEO metadata, sitemap, and Open Graph image
 - No account required
 
