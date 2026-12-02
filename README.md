@@ -10,6 +10,7 @@ Pixel Tag is a fast, no-signup QR studio. Pick a type, customize the code, and d
 
 - Eight QR types: website URL, text, Wi-Fi, email, phone, contact card, SMS, and WhatsApp
 - Live preview
+- QR readability checker: automatically measures color contrast and decodes the final image, including its center logo and frame. Low contrast (below 4.5:1), inverted colors, failed decoding, or unavailable checks trigger a warning before PNG/JPG/SVG downloads, PDF export, or image copying. You can keep editing or continue anyway. JPG checks use the converted image; PDF checks use the print-resolution image; SVG checks use the matching raster preview. Checks run on your device and do not guarantee real-world scanning—test with a phone before printing. Batch exports are not checked.
 - Custom QR color and background color, including hex values
 - Size options: Small (192px), default (320×320), and Large (512px)
 - Error-correction / quality picker: Low (~7%), Medium (~15%), High (~25%), Max (~30%)
@@ -52,6 +53,7 @@ Built with [Lovable](https://lovable.dev) on the TanStack Start template.
 - Vite
 - Tailwind CSS 4 and Radix UI
 - [`qrcode`](https://github.com/soldair/node-qrcode) for code generation
+- `jsqr` for browser-only, lazy-loaded image decoding
 - Zod for validation
 
 Routes live in `src/routes`. The app shell is `src/routes/__root.tsx`, and the generator page is `src/routes/index.tsx`.

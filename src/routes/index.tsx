@@ -46,6 +46,8 @@ import { BatchGenerator } from "@/components/BatchGenerator";
 import { PrintSheetExport } from "@/components/PrintSheetExport";
 import { createPrintSheet, type PrintLayout } from "@/lib/print-sheet";
 import { cn } from "@/lib/utils";
+import { QrReadability, useQrReadability } from "@/components/QrReadability";
+import type { ReadabilityReport } from "@/lib/qr-readability";
 
 type QrType = "url" | "text" | "wifi" | "email" | "phone" | "vcard" | "sms" | "whatsapp";
 type WifiSecurity = "WPA" | "SAE" | "WEP" | "nopass";
@@ -269,6 +271,7 @@ function PixelTagHome() {
   const trackingActive = qrType === "url" && !!tracked && tracked.destination === basePayload;
   // The QR itself carries ?s=1 so only real scans count; copied/clicked short links do not.
   const qrPayload = trackingActive && tracked ? `${tracked.shortUrl}?s=1` : basePayload;
+  const readability = useQrReadability(qrDataUrl, qrPayload, qrColor, backgroundColor);
 
   const toggleTracking = (on: boolean) => {
     if (!on) {
@@ -326,6 +329,7 @@ function PixelTagHome() {
       return;
     }
 
+    setQrDataUrl("");
     renderQrImage(qrPayload)
       .then((result) => {
         if (!cancelled) setQrDataUrl(result);
@@ -437,6 +441,8 @@ function PixelTagHome() {
       return;
     }
 
+    const checkedImage = downloadFormat === "jpg" ? await pngToJpgDataUrl(qrDataUrl, backgroundColor) : qrDataUrl;
+    if (!(await readability.confirmExport(checkedImage))) return;
     const baseName = `pixel-tag-${qrType}-${qrSize}`;
     void saveTrackedLink();
 
@@ -454,7 +460,7 @@ function PixelTagHome() {
         triggerDownload(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(framed)}`, `${baseName}.svg`);
         showToast("SVG downloaded", "success");
       } else if (downloadFormat === "jpg") {
-        const jpg = await pngToJpgDataUrl(qrDataUrl, backgroundColor);
+        const jpg = checkedImage;
         triggerDownload(jpg, `${baseName}.jpg`);
         showToast("JPG downloaded", "success");
       } else {
@@ -471,6 +477,7 @@ function PixelTagHome() {
     if (!qrDataUrl || !qrPayload || !validation.valid) return;
     try {
       const image = await renderQrImage(qrPayload, 1024);
+      if (!(await readability.confirmExport(image))) return;
       const blob = await createPrintSheet(image, layout);
       await saveTrackedLink();
       const url = URL.createObjectURL(blob);
@@ -489,6 +496,7 @@ function PixelTagHome() {
       return;
     }
 
+    if (!(await readability.confirmExport(qrDataUrl))) return;
     void saveTrackedLink();
     try {
       const image = await loadImage(qrDataUrl);
@@ -845,6 +853,7 @@ function PixelTagHome() {
                   validation={validation}
                   qrPayload={qrPayload}
                   qrType={qrType}
+                  readability={readability.report}
                 />
               </div>
             </div>
@@ -854,6 +863,7 @@ function PixelTagHome() {
         </main>
 
         <SiteFooter />
+        {readability.warningDialog}
       </div>
     </TooltipProvider>
   );
@@ -1286,19 +1296,21 @@ function PreviewPanel({
   validation,
   qrPayload,
   qrType,
+  readability,
 }: {
   qrDataUrl: string;
   qrSize: number;
   validation: { valid: boolean; message: string };
   qrPayload: string;
   qrType: QrType;
+  readability: ReadabilityReport | null;
 }) {
   return (
     <aside className="min-w-0 rounded-2xl border border-border/80 bg-surface-strong/90 p-4 sm:p-5">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-brand">Preview</p>
-          <h3 className="font-display text-xl font-bold text-foreground">Scan-ready PNG</h3>
+          <h3 className="font-display text-xl font-bold text-foreground">Your QR code</h3>
         </div>
         <span
           className={cn(
@@ -1306,7 +1318,7 @@ function PreviewPanel({
             validation.valid ? "bg-brand-soft text-brand-soft-foreground" : "bg-muted text-muted-foreground",
           )}
         >
-          {validation.valid ? "Ready" : "Needs input"}
+          {validation.valid ? (readability?.warnings.length ? "Check code" : readability ? "Checked" : "Checking") : "Needs input"}
         </span>
       </div>
 
@@ -1329,6 +1341,7 @@ function PreviewPanel({
         )}
       </div>
 
+      {qrDataUrl ? <QrReadability report={readability} /> : null}
     </aside>
   );
 }
