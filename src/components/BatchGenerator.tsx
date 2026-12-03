@@ -77,7 +77,7 @@ export function BatchGenerator() {
           </p>
           <BatchStyleControls style={style} onChange={setStyle} />
         </div>
-        <div className="min-w-0 space-y-3">
+        <div className="flex min-w-0 flex-col gap-3 @min-[42rem]/batch:justify-end">
           <input ref={inputRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
           <Button variant="outline" className="w-full" onClick={() => inputRef.current?.click()}>
             <Upload /> {files.length ? "Add another CSV" : "Upload CSV"}

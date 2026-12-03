@@ -40,6 +40,7 @@ export function BatchStyleControls({ style, onChange }: { style: QrStyle; onChan
       if (version !== uploadVersion.current) return;
       update({ logoDataUrl: logo });
       setLogoName(file.name);
+      toast.success("Quality locked to Max so the code still scans with a logo");
     } catch { toast.error("Could not prepare that image"); }
     finally { URL.revokeObjectURL(source); setLoading(false); }
   };
