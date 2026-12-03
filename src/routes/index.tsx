@@ -533,7 +533,7 @@ function PixelTagHome() {
         setLogoDataUrl(preparedLogo);
         setLogoName(file.name);
         setQuality("H");
-        showToast("Quality locked to Max so the code still scans with a logo");
+        showToast("Quality locked to Max so the code still scans with a logo", "success");
       } catch {
         showToast("Could not prepare that image", "error");
       }
