@@ -4,7 +4,7 @@ Numbered update sequence, continuing across sessions. Show only a few numbers at
 
 ## Up next (not yet shown or done)
 - 10 (medium): QR readability checker — DONE
-- 11 (medium): Batch styling improvements — shown, not started
+- 11 (medium): Batch styling improvements — DONE
 - 12 (medium): Edit tracked destinations — shown, not started
 - 8 (medium): Batch generation from CSV (PNG + SVG ZIP) — DONE
 - 9 (small): PDF print sheet — DONE

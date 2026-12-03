@@ -1,11 +1,10 @@
 import JSZip from "jszip";
-import QRCode from "qrcode";
+import { renderStyledQr, type QrStyle } from "@/lib/qr-render";
 import { FileSpreadsheet, Download, Upload, X, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { parseBatchCsv, safeFileName, type BatchRow } from "@/lib/batch";
-import { cn } from "@/lib/utils";
 
 type Format = "png" | "svg";
 
@@ -20,20 +19,16 @@ function downloadBlob(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
-const DEFAULT_QR_OPTIONS = {
-  width: 320,
-  margin: 2,
-  errorCorrectionLevel: "M" as const,
-  color: { dark: "#0f172a", light: "#ffffff" },
-};
-
-export function BatchGenerator() {
+export function BatchGenerator({ style }: { style: QrStyle }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<{ id: string; name: string; rows: BatchRow[] }[]>([]);
   const rows = files.flatMap((f) => f.rows).slice(0, 500);
   const [format, setFormat] = useState<Format>("png");
   const [busy, setBusy] = useState(false);
-  const [zip, setZip] = useState<Blob | null>(null);
+  const [archiveResult, setArchiveResult] = useState<{ blob: Blob; key: string } | null>(null);
+  const configurationKey = JSON.stringify({ files, format, style });
+  const zip = archiveResult?.key === configurationKey ? archiveResult.blob : null;
+  const setZip = () => setArchiveResult(null);
 
   const onFile = async (file?: File) => {
     if (!file) return;
@@ -41,7 +36,7 @@ export function BatchGenerator() {
     const parsed = parseBatchCsv(await file.text());
     if (!parsed.length) { toast.error("No rows found in that CSV"); return; }
     setFiles((prev) => [...prev, { id: crypto.randomUUID(), name: file.name, rows: parsed }]);
-    setZip(null);
+    setZip();
   };
 
   const generate = async () => {
@@ -49,33 +44,33 @@ export function BatchGenerator() {
     try {
       const archive = new JSZip();
       const used = new Set<string>();
-      const opts = DEFAULT_QR_OPTIONS;
+      const key = configurationKey;
       for (const [i, row] of rows.entries()) {
         const name = safeFileName(row.name, i, used);
         if (format === "svg") {
-          archive.file(`${name}.svg`, await QRCode.toString(row.content, { ...opts, type: "svg" }));
+          archive.file(`${name}.svg`, await renderStyledQr(row.content, style, "svg"));
         } else {
-          const url = await QRCode.toDataURL(row.content, opts);
+          const url = await renderStyledQr(row.content, style, "png");
           archive.file(`${name}.png`, url.split(",")[1] ?? "", { base64: true });
         }
       }
-      setZip(await archive.generateAsync({ type: "blob", compression: "STORE" }));
+      setArchiveResult({ blob: await archive.generateAsync({ type: "blob", compression: "STORE" }), key });
       toast.success(`${rows.length} QR codes ready`);
     } catch {
-      toast.error("Some rows were too long to fit in a QR code");
+      toast.error("Could not generate the batch. Check your rows and chosen image.");
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <section aria-label="Batch generator" className="w-full animate-soft-in rounded-3xl border border-border/80 bg-card/90 p-4 shadow-soft backdrop-blur-xl sm:p-6">
-      <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <section aria-label="Batch generator" className="@container/batch w-full animate-soft-in rounded-3xl border border-border/80 bg-card/90 p-4 shadow-soft backdrop-blur-xl sm:p-6">
+      <div className="grid gap-5 @min-[42rem]/batch:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-2">
           <p className="text-sm font-semibold text-brand">Batch</p>
           <h2 className="font-display text-2xl font-bold">Make many codes from a CSV</h2>
           <p className="text-sm text-muted-foreground">
-            One code per row. Use a <b>content</b> column (link or text) and an optional <b>name</b> column for file names, or leave it out and all columns in a row are combined. Up to 500 rows. Uses the default QR style and stays separate from the main generator.
+            One code per row. Use a <b>content</b> column (link or text) and an optional <b>name</b> column for file names, or leave it out and all columns in a row are combined. Up to 500 rows. 
           </p>
         </div>
         <div className="min-w-0 space-y-3">
@@ -91,32 +86,30 @@ export function BatchGenerator() {
                     <FileSpreadsheet className="size-4" />
                     <span className="truncate">{f.name}</span>
                     <span>{f.rows.length} rows</span>
-                    <button type="button" aria-label={`Remove ${f.name}`} className="rounded-md p-1 hover:text-foreground" onClick={() => { setFiles((p) => p.filter((x) => x.id !== f.id)); setZip(null); }}>
+                    <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${f.name}`} className="size-7" onClick={() => { setFiles((p) => p.filter((x) => x.id !== f.id)); setZip(); }}>
                       <X className="size-4" />
-                    </button>
+                    </Button>
                   </li>
                 ))}
               </ul>
-              <Button variant="ghost" size="sm" className="w-full" onClick={() => { setFiles([]); setZip(null); }}>
+              <Button variant="ghost" size="sm" className="w-full" onClick={() => { setFiles([]); setZip(); }}>
                 <Trash2 /> Clear all CSV files
               </Button>
             </div>
           )}
           <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Batch format">
             {(["png", "svg"] as Format[]).map((f) => (
-              <button
+              <Button
                 key={f}
                 type="button"
                 role="radio"
                 aria-checked={format === f}
-                onClick={() => { setFormat(f); setZip(null); }}
-                className={cn(
-                  "rounded-xl border px-3 py-2 text-sm font-semibold transition",
-                  format === f ? "border-brand bg-brand/10 text-brand" : "border-border text-muted-foreground hover:text-foreground",
-                )}
+                variant={format === f ? "brand" : "soft"}
+                onClick={() => { setFormat(f); setZip(); }}
+                className="h-auto rounded-xl border px-3 py-2 text-sm font-semibold transition"
               >
                 {f.toUpperCase()}
-              </button>
+              </Button>
             ))}
           </div>
           {zip ? (
