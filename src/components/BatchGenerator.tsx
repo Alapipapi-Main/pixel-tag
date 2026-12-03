@@ -131,10 +131,10 @@ export function BatchGenerator() {
                   <p className="text-sm font-semibold">Example preview</p>
                   <span className="rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground">Sample only</span>
                 </div>
-                <div className="mt-3 grid grid-cols-[8rem_minmax(0,1fr)] items-center gap-4">
-                  <div className="grid size-32 place-items-center rounded-xl border border-border bg-background p-2">
+                <div className="mt-3 grid grid-cols-1 items-center gap-4 @min-[28rem]/batch:grid-cols-[8rem_minmax(0,1fr)]">
+                  <div className="grid w-32 min-h-32 place-items-center rounded-xl border border-border bg-background p-2">
                     {preview ? (
-                      <img src={preview} alt="Sample QR code preview, not from the uploaded CSV" className="size-full object-contain" />
+                      <img src={preview} alt="Sample QR code preview, not from the uploaded CSV" className="block h-auto w-full object-contain" />
                     ) : (
                       <span className="text-center text-xs text-muted-foreground">
                         {previewError ? "Preview unavailable" : "Rendering preview…"}
