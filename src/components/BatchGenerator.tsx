@@ -68,7 +68,7 @@ export function BatchGenerator() {
 
   return (
     <section aria-label="Batch generator" className="@container/batch w-full animate-soft-in rounded-3xl border border-border/80 bg-card/90 p-4 shadow-soft backdrop-blur-xl sm:p-6">
-      <div className="grid gap-5 @min-[42rem]/batch:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid gap-5">
         <div className="min-w-0 space-y-2">
           <p className="text-sm font-semibold text-brand">Batch</p>
           <h2 className="font-display text-2xl font-bold">Make many codes from a CSV</h2>
@@ -77,7 +77,7 @@ export function BatchGenerator() {
           </p>
           <BatchStyleControls style={style} onChange={setStyle} />
         </div>
-        <div className="flex min-w-0 flex-col gap-3 @min-[42rem]/batch:justify-end">
+        <div className="flex min-w-0 flex-col gap-3">
           <input ref={inputRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
           <Button variant="outline" className="w-full" onClick={() => inputRef.current?.click()}>
             <Upload /> {files.length ? "Add another CSV" : "Upload CSV"}
