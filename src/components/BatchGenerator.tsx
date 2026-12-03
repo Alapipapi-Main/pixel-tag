@@ -3,12 +3,13 @@ import { renderStyledQr } from "@/lib/qr-render";
 import { createBatchStyle } from "@/lib/batch-style";
 import { BatchStyleControls } from "@/components/BatchStyleControls";
 import { FileSpreadsheet, Download, Upload, X, Trash2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { parseBatchCsv, safeFileName, type BatchRow } from "@/lib/batch";
 
 type Format = "png" | "svg";
+const BATCH_PREVIEW_PAYLOAD = "https://example.com";
 
 function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -26,12 +27,34 @@ export function BatchGenerator() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<{ id: string; name: string; rows: BatchRow[] }[]>([]);
   const rows = files.flatMap((f) => f.rows).slice(0, 500);
+  const hasFiles = files.length > 0;
+  const [preview, setPreview] = useState("");
+  const [previewError, setPreviewError] = useState(false);
   const [format, setFormat] = useState<Format>("png");
   const [busy, setBusy] = useState(false);
   const [archiveResult, setArchiveResult] = useState<{ blob: Blob; key: string } | null>(null);
   const configurationKey = JSON.stringify({ files, format, style });
   const zip = archiveResult?.key === configurationKey ? archiveResult.blob : null;
   const setZip = () => setArchiveResult(null);
+
+  useEffect(() => {
+    if (!hasFiles) return;
+    let cancelled = false;
+    setPreviewError(false);
+    void renderStyledQr(BATCH_PREVIEW_PAYLOAD, style, "png")
+      .then((image) => {
+        if (!cancelled) setPreview(image);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setPreview("");
+          setPreviewError(true);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [hasFiles, style]);
 
   const onFile = async (file?: File) => {
     if (!file) return;
@@ -75,32 +98,59 @@ export function BatchGenerator() {
           <p className="text-sm text-muted-foreground">
             One code per row. Use a <b>content</b> column (link or text) and an optional <b>name</b> column for file names, or leave it out and all columns in a row are combined. Up to 500 rows. 
           </p>
-          <BatchStyleControls style={style} onChange={setStyle} />
+          <div className="space-y-3">
+            <input ref={inputRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
+            <Button variant="outline" className="w-full" onClick={() => inputRef.current?.click()}>
+              <Upload /> {hasFiles ? "Add another CSV" : "Upload CSV"}
+            </Button>
+            {hasFiles && (
+              <div className="space-y-2">
+                <ul className="space-y-1">
+                  {files.map((f) => (
+                    <li key={f.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-2 rounded-xl border border-border px-3 py-1.5 text-sm text-muted-foreground">
+                      <FileSpreadsheet className="size-4" />
+                      <span className="truncate">{f.name}</span>
+                      <span>{f.rows.length} rows</span>
+                      <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${f.name}`} className="size-7" onClick={() => { setFiles((p) => p.filter((x) => x.id !== f.id)); setZip(); }}>
+                        <X className="size-4" />
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+                <Button variant="ghost" size="sm" className="w-full" onClick={() => { setFiles([]); setZip(); }}>
+                  <Trash2 /> Clear all CSV files
+                </Button>
+              </div>
+            )}
+          </div>
+          {hasFiles && (
+            <>
+              <BatchStyleControls style={style} onChange={setStyle} />
+              <div className="rounded-2xl border border-border bg-surface p-4">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                  <p className="text-sm font-semibold">Example preview</p>
+                  <span className="rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground">Sample only</span>
+                </div>
+                <div className="mt-3 grid grid-cols-[8rem_minmax(0,1fr)] items-center gap-4">
+                  <div className="grid size-32 place-items-center rounded-xl border border-border bg-background p-2">
+                    {preview ? (
+                      <img src={preview} alt="Sample QR code preview, not from the uploaded CSV" className="size-full object-contain" />
+                    ) : (
+                      <span className="text-center text-xs text-muted-foreground">
+                        {previewError ? "Preview unavailable" : "Rendering preview…"}
+                      </span>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium">https://example.com</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Updates with your batch styling. This sample is not included in your download.</p>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
         </div>
         <div className="flex min-w-0 flex-col gap-3">
-          <input ref={inputRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
-          <Button variant="outline" className="w-full" onClick={() => inputRef.current?.click()}>
-            <Upload /> {files.length ? "Add another CSV" : "Upload CSV"}
-          </Button>
-          {files.length > 0 && (
-            <div className="space-y-2">
-              <ul className="space-y-1">
-                {files.map((f) => (
-                  <li key={f.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-2 rounded-xl border border-border px-3 py-1.5 text-sm text-muted-foreground">
-                    <FileSpreadsheet className="size-4" />
-                    <span className="truncate">{f.name}</span>
-                    <span>{f.rows.length} rows</span>
-                    <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${f.name}`} className="size-7" onClick={() => { setFiles((p) => p.filter((x) => x.id !== f.id)); setZip(); }}>
-                      <X className="size-4" />
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-              <Button variant="ghost" size="sm" className="w-full" onClick={() => { setFiles([]); setZip(); }}>
-                <Trash2 /> Clear all CSV files
-              </Button>
-            </div>
-          )}
           <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Batch format">
             {(["png", "svg"] as Format[]).map((f) => (
               <Button
