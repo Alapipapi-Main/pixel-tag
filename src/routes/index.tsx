@@ -860,7 +860,7 @@ function PixelTagHome() {
             </div>
           </section>
 
-          <BatchGenerator style={{ size: qrSize, quality, dark: qrColor, light: backgroundColor, logoDataUrl, frameStyle, frameCaption }} />
+          <BatchGenerator />
         </main>
 
         <SiteFooter />

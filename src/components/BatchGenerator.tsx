@@ -1,5 +1,7 @@
 import JSZip from "jszip";
-import { renderStyledQr, type QrStyle } from "@/lib/qr-render";
+import { renderStyledQr } from "@/lib/qr-render";
+import { createBatchStyle } from "@/lib/batch-style";
+import { BatchStyleControls } from "@/components/BatchStyleControls";
 import { FileSpreadsheet, Download, Upload, X, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -19,7 +21,8 @@ function downloadBlob(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
-export function BatchGenerator({ style }: { style: QrStyle }) {
+export function BatchGenerator() {
+  const [style, setStyle] = useState(createBatchStyle);
   const inputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<{ id: string; name: string; rows: BatchRow[] }[]>([]);
   const rows = files.flatMap((f) => f.rows).slice(0, 500);
@@ -72,6 +75,7 @@ export function BatchGenerator({ style }: { style: QrStyle }) {
           <p className="text-sm text-muted-foreground">
             One code per row. Use a <b>content</b> column (link or text) and an optional <b>name</b> column for file names, or leave it out and all columns in a row are combined. Up to 500 rows. 
           </p>
+          <BatchStyleControls style={style} onChange={setStyle} />
         </div>
         <div className="min-w-0 space-y-3">
           <input ref={inputRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />

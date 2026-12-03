@@ -22,6 +22,7 @@ Numbered update sequence, continuing across sessions. Show only a few numbers at
 - 3 (small): History of recently generated codes (device only) — DONE
 
 ## Done
+- Independent batch styling: separate colors, size, quality, logo, frame, caption, and reset — DONE
 - Large-screen layout consistency: keep the introduction, stats, history, and generator centered and stacked to match the smaller desktop layout — DONE
 - Desktop control readability: use available generator space for columns, keep color values and QR button labels readable — DONE
 - Base app: QR generator (URL, Text, Wi-Fi, Email, Phone), live preview, colors, size, PNG download, copy, clear, dark/light, responsive, SEO, og image, validation
