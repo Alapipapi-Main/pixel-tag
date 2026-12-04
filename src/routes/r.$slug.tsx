@@ -1,5 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getScanVisitor, scanVisitorCookieHeader } from "@/lib/scan-visitor";
+import {
+  buildScanCookie,
+  parseScanMarks,
+  scanCookieHeader,
+  shouldCountScan,
+} from "@/lib/scan-dedupe";
 
 function deviceFromUa(ua: string) {
   if (/iphone|ipad|ipod/i.test(ua)) return "iOS";
@@ -31,22 +36,17 @@ export const Route = createFileRoute("/r/$slug")({
           "Cache-Control": "no-store",
         };
         if (fromScan && !/bot|crawler|spider|preview/i.test(ua)) {
-          const visitorId = getScanVisitor(request.headers.get("cookie"), () => crypto.randomUUID());
-          headers["Set-Cookie"] = scanVisitorCookieHeader(
-            visitorId,
-            new URL(request.url).protocol === "https:",
-          );
-          const country = request.headers.get("cf-ipcountry");
-          const { error } = await supabaseAdmin.from("link_scans").upsert(
-            {
+          const now = Date.now();
+          const marks = parseScanMarks(request.headers.get("cookie"));
+          if (shouldCountScan(marks, slug, now)) {
+            const country = request.headers.get("cf-ipcountry");
+            await supabaseAdmin.from("link_scans").insert({
               slug,
-              visitor_id: visitorId,
               country: country && country !== "XX" ? country.toUpperCase().slice(0, 2) : null,
               device: deviceFromUa(ua),
-            },
-            { onConflict: "slug,visitor_id", ignoreDuplicates: true },
-          );
-          if (error) console.error("record QR scan", error);
+            });
+            headers["Set-Cookie"] = scanCookieHeader(buildScanCookie(marks, slug, now));
+          }
         }
         return new Response(null, { status: 302, headers });
       },
