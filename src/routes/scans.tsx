@@ -94,8 +94,7 @@ function ScansPage() {
         Tracked codes made on this device. No account — your links are tied to this browser, so clearing site data hides them.
       </p>
       <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-        Each tracked QR is counted once per network and browser signature. Devices sharing the same
-        network and browser signature may be grouped together.
+        Each tracked QR is counted once per browser while its scan cookie is available. Another browser or cleared site data may count separately.
       </p>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
