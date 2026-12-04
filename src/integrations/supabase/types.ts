@@ -21,6 +21,7 @@ export type Database = {
           id: number
           scanned_at: string
           slug: string
+          visitor_id: string | null
         }
         Insert: {
           country?: string | null
@@ -28,6 +29,7 @@ export type Database = {
           id?: number
           scanned_at?: string
           slug: string
+          visitor_id?: string | null
         }
         Update: {
           country?: string | null
@@ -35,6 +37,7 @@ export type Database = {
           id?: number
           scanned_at?: string
           slug?: string
+          visitor_id?: string | null
         }
         Relationships: [
           {

@@ -93,6 +93,9 @@ function ScansPage() {
       <p className="mt-2 max-w-2xl text-muted-foreground">
         Tracked codes made on this device. No account — your links are tied to this browser, so clearing site data hides them.
       </p>
+      <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+        Each tracked QR is counted once per browser while its scan cookie is available. Another browser or cleared site data may count separately.
+      </p>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <Stat label="Tracked links" value={links.length} />

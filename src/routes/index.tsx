@@ -270,7 +270,7 @@ function PixelTagHome() {
   const trackingBusy = false;
   const createLink = useServerFn(createShortLink);
   const trackingActive = qrType === "url" && !!tracked && tracked.destination === basePayload;
-  // The QR itself carries ?s=1 so only real scans count; copied/clicked short links do not.
+  // Only the QR carries ?s=1; copied dashboard short links remain unmarked.
   const qrPayload = trackingActive && tracked ? `${tracked.shortUrl}?s=1` : basePayload;
   const readability = useQrReadability(qrDataUrl, qrPayload, qrColor, backgroundColor);
 
