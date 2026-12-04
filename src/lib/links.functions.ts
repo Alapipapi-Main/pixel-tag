@@ -62,21 +62,27 @@ export const listDeviceLinks = createServerFn({ method: "POST" })
       .order("created_at", { ascending: false });
     if (error) throw new Error("Could not load links");
     const slugs = (links ?? []).map((l) => l.slug);
-    const scans = slugs.length
-      ? ((
-          await db
-            .from("link_scans")
-            .select("slug, scanned_at, country, device")
-            .in("slug", slugs)
-            .order("scanned_at", { ascending: false })
-            .limit(5000)
-        ).data ?? [])
-      : [];
+    const { data: scanRows, error: scansError } = slugs.length
+      ? await db
+          .from("link_scans")
+          .select("id, slug, scanned_at, country, device, visitor_id")
+          .in("slug", slugs)
+          .order("scanned_at", { ascending: false })
+          .limit(5000)
+      : { data: [], error: null };
+    if (scansError) throw new Error("Could not load scans");
+    const scans = scanRows ?? [];
     return (links ?? []).map((link) => {
       const own = scans.filter((s) => s.slug === link.slug);
+      const uniqueScans = new Map<string, (typeof own)[number]>();
+      for (const scan of own) {
+        const visitorKey = scan.visitor_id ?? `legacy:${scan.id}`;
+        if (!uniqueScans.has(visitorKey)) uniqueScans.set(visitorKey, scan);
+      }
+      const counted = [...uniqueScans.values()];
       const tally = (key: "country" | "device") => {
         const map: Record<string, number> = {};
-        for (const s of own) {
+        for (const s of counted) {
           const k = s[key] || "Unknown";
           map[k] = (map[k] ?? 0) + 1;
         }
@@ -87,11 +93,13 @@ export const listDeviceLinks = createServerFn({ method: "POST" })
       };
       return {
         ...link,
-        total: own.length,
-        lastScan: own[0]?.scanned_at ?? null,
+        total: counted.length,
+        lastScan: counted[0]?.scanned_at ?? null,
         countries: tally("country"),
         devices: tally("device"),
-        recent: own.slice(0, 5).map((s) => ({ at: s.scanned_at, country: s.country, device: s.device })),
+        recent: counted
+          .slice(0, 5)
+          .map((s) => ({ at: s.scanned_at, country: s.country, device: s.device })),
       };
     });
   });
