@@ -14,6 +14,7 @@
 - Keep the homepage introduction, history, and generator in one centered, width-constrained column at every viewport size; this preserves the same section order and readable controls on large screens.
 - Store recent QR variants by their complete visual configuration and keep uploaded logos compact so device history stays restorable without a backend.
 - Tracked short links: server functions use the admin client and scope every query by the caller's device key; link tables have RLS with no policies so browsers cannot read them directly.
+- Scan counting: the redirect route records a scan only for the marked `?s=1` request and de-duplicates per browser with a 24-hour cookie handled in `src/lib/scan-dedupe.ts`.
 - PDF exports use browser-only lazy-loaded pdf-lib with millimetre layouts in src/lib/print-sheet.ts and the shared QR renderer at print resolution, so frames and logos remain consistent without changing image downloads.
 - Keep readability color and payload checks in src/lib/qr-readability.ts with a lazy-loaded browser decoder; inspect complete rendered images and gate image exports through one warning confirmation to avoid inconsistent safety checks.
 
