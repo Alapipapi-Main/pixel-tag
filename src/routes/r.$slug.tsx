@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { isQrScanRequest } from "@/lib/scan-request";
 
 function deviceFromUa(ua: string) {
   if (/iphone|ipad|ipod/i.test(ua)) return "iOS";
@@ -15,8 +14,7 @@ export const Route = createFileRoute("/r/$slug")({
     handlers: {
       GET: async ({ params, request }) => {
         const slug = params.slug;
-        if (!/^[A-Za-z0-9]{4,20}$/.test(slug))
-          return new Response("Link not found", { status: 404 });
+        if (!/^[A-Za-z0-9]{4,20}$/.test(slug)) return new Response("Link not found", { status: 404 });
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { data } = await supabaseAdmin
           .from("short_links")
@@ -26,25 +24,18 @@ export const Route = createFileRoute("/r/$slug")({
         if (!data) return new Response("Link not found", { status: 404 });
 
         const ua = request.headers.get("user-agent") ?? "";
-        if (isQrScanRequest(request.url, ua, request.headers.get("sec-fetch-user"))) {
+        const fromScan = new URL(request.url).searchParams.get("s") === "1";
+        if (fromScan && !/bot|crawler|spider|preview/i.test(ua)) {
           const country = request.headers.get("cf-ipcountry");
-          const { error } = await supabaseAdmin.from("link_scans").insert({
+          await supabaseAdmin.from("link_scans").insert({
             slug,
             country: country && country !== "XX" ? country.toUpperCase().slice(0, 2) : null,
             device: deviceFromUa(ua),
           });
-          if (error) console.error("record QR scan", error);
         }
         return new Response(null, {
           status: 302,
-          headers: {
-            Location: data.destination,
-            "Cache-Control": "no-store, no-cache, must-revalidate, private, max-age=0",
-            "CDN-Cache-Control": "no-store",
-            "Cloudflare-CDN-Cache-Control": "no-store",
-            Pragma: "no-cache",
-            "Content-Length": "0",
-          },
+          headers: { Location: data.destination, "Cache-Control": "no-store" },
         });
       },
     },
