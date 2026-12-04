@@ -1,7 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { destinationUpdate, trackedDestinationSchema } from "./link-destination";
 
 const deviceSchema = z.string().uuid();
+const slugSchema = z.string().regex(/^[A-Za-z0-9]{6,20}$/);
 
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -13,13 +15,9 @@ export const createShortLink = createServerFn({ method: "POST" })
     z
       .object({
         deviceId: deviceSchema,
-        destination: z
-          .string()
-          .url()
-          .max(2048)
-          .refine((v) => /^https?:\/\//i.test(v), "Only web links can be tracked"),
+        destination: trackedDestinationSchema,
         label: z.string().max(80).optional(),
-        slug: z.string().regex(/^[A-Za-z0-9]{6,20}$/),
+        slug: slugSchema,
       })
       .parse(input),
   )
@@ -96,6 +94,33 @@ export const listDeviceLinks = createServerFn({ method: "POST" })
         recent: own.slice(0, 5).map((s) => ({ at: s.scanned_at, country: s.country, device: s.device })),
       };
     });
+  });
+
+export const updateDeviceLinkDestination = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) =>
+    z
+      .object({
+        deviceId: deviceSchema,
+        slug: slugSchema,
+        destination: trackedDestinationSchema,
+      })
+      .parse(input),
+  )
+  .handler(async ({ data }) => {
+    const db = await admin();
+    const { data: updated, error } = await db
+      .from("short_links")
+      .update(destinationUpdate(data.destination))
+      .eq("slug", data.slug)
+      .eq("device_id", data.deviceId)
+      .select("slug, destination")
+      .maybeSingle();
+    if (error) {
+      console.error("updateDeviceLinkDestination", error);
+      throw new Error("Could not update destination");
+    }
+    if (!updated) throw new Error("Tracked link not found");
+    return updated;
   });
 
 export const deleteDeviceLink = createServerFn({ method: "POST" })

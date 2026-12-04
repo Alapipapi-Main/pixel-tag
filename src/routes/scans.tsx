@@ -1,13 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, BarChart3, Copy, ExternalLink, RefreshCw, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ArrowLeft, BarChart3, Copy, ExternalLink, Pencil, RefreshCw, Save, Trash2 } from "lucide-react";
+import { type FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { getDeviceId } from "@/lib/device-id";
-import { deleteDeviceLink, listDeviceLinks } from "@/lib/links.functions";
+import { trackedDestinationSchema } from "@/lib/link-destination";
+import { deleteDeviceLink, listDeviceLinks, updateDeviceLinkDestination } from "@/lib/links.functions";
 
 export const Route = createFileRoute("/scans")({
   head: () => ({
@@ -29,6 +32,10 @@ function ScansPage() {
   useEffect(() => setDeviceId(getDeviceId()), []);
   const list = useServerFn(listDeviceLinks);
   const remove = useServerFn(deleteDeviceLink);
+  const updateDestination = useServerFn(updateDeviceLinkDestination);
+  const [editingSlug, setEditingSlug] = useState<string | null>(null);
+  const [destinationDraft, setDestinationDraft] = useState("");
+  const [savingDestination, setSavingDestination] = useState(false);
   const qc = useQueryClient();
   const query = useQuery({
     queryKey: ["device-links", deviceId],
@@ -45,6 +52,26 @@ function ScansPage() {
       qc.invalidateQueries({ queryKey: ["device-links", deviceId] });
     } catch {
       toast.error("Could not delete link");
+    }
+  };
+
+  const onSaveDestination = async (event: FormEvent<HTMLFormElement>, slug: string) => {
+    event.preventDefault();
+    const parsed = trackedDestinationSchema.safeParse(destinationDraft);
+    if (!parsed.success) {
+      toast.error("Enter a valid http:// or https:// destination");
+      return;
+    }
+    setSavingDestination(true);
+    try {
+      await updateDestination({ data: { deviceId, slug, destination: parsed.data } });
+      await qc.invalidateQueries({ queryKey: ["device-links", deviceId] });
+      setEditingSlug(null);
+      toast.success("Destination updated — your QR code and scan history are unchanged");
+    } catch {
+      toast.error("Could not update destination");
+    } finally {
+      setSavingDestination(false);
     }
   };
 
@@ -112,9 +139,39 @@ function ScansPage() {
                     <Breakdown title="Devices" rows={link.devices} total={link.total} />
                   </div>
                 )}
+                {editingSlug === link.slug && (
+                  <form className="mt-4 grid gap-3 rounded-xl border border-border bg-surface p-4" onSubmit={(event) => onSaveDestination(event, link.slug)}>
+                    <Label htmlFor={`destination-${link.slug}`}>Edit destination</Label>
+                    <Input
+                      id={`destination-${link.slug}`}
+                      type="url"
+                      inputMode="url"
+                      required
+                      maxLength={2048}
+                      autoFocus
+                      disabled={savingDestination}
+                      value={destinationDraft}
+                      onChange={(event) => setDestinationDraft(event.target.value)}
+                      placeholder="https://example.com/new-page"
+                      className="min-w-0"
+                    />
+                    <p className="text-xs text-muted-foreground">The short link, printed QR code, and existing scans stay the same.</p>
+                    <div className="flex flex-wrap gap-2">
+                      <Button type="submit" size="sm" disabled={savingDestination}>
+                        <Save className="size-4" /> {savingDestination ? "Saving…" : "Save destination"}
+                      </Button>
+                      <Button type="button" size="sm" variant="ghost" disabled={savingDestination} onClick={() => setEditingSlug(null)}>
+                        Cancel
+                      </Button>
+                    </div>
+                  </form>
+                )}
                 <div className="mt-4 flex flex-wrap gap-2">
                   <Button size="sm" variant="soft" onClick={async () => { await navigator.clipboard.writeText(short); toast.success("Short link copied"); }}>
                     <Copy className="size-4" /> Copy link
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => { setEditingSlug(link.slug); setDestinationDraft(link.destination); }}>
+                    <Pencil className="size-4" /> Edit destination
                   </Button>
                   <Button size="sm" variant="ghost" className="text-destructive" onClick={() => onDelete(link.slug)}>
                     <Trash2 className="size-4" /> Delete
