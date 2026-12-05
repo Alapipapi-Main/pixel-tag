@@ -21,13 +21,16 @@ export type Database = {
           id: number
           scanned_at: string
           slug: string
+          visitor_id: string | null
         }
+        ComputedFields: never
         Insert: {
           country?: string | null
           device?: string | null
           id?: number
           scanned_at?: string
           slug: string
+          visitor_id?: string | null
         }
         Update: {
           country?: string | null
@@ -35,6 +38,7 @@ export type Database = {
           id?: number
           scanned_at?: string
           slug?: string
+          visitor_id?: string | null
         }
         Relationships: [
           {
@@ -54,6 +58,7 @@ export type Database = {
           label: string
           slug: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           destination: string
