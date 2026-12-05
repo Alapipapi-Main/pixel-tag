@@ -19,6 +19,7 @@ export type Database = {
           country: string | null
           device: string | null
           id: number
+          scan_fingerprint: string | null
           scanned_at: string
           slug: string
           visitor_id: string | null
@@ -28,6 +29,7 @@ export type Database = {
           country?: string | null
           device?: string | null
           id?: number
+          scan_fingerprint?: string | null
           scanned_at?: string
           slug: string
           visitor_id?: string | null
@@ -36,6 +38,7 @@ export type Database = {
           country?: string | null
           device?: string | null
           id?: number
+          scan_fingerprint?: string | null
           scanned_at?: string
           slug?: string
           visitor_id?: string | null
@@ -80,7 +83,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      record_scan_once: {
+        Args: {
+          p_country: string
+          p_device: string
+          p_fingerprint: string
+          p_slug: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
