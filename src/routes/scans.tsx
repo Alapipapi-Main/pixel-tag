@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, BarChart3, Copy, ExternalLink, Pencil, RefreshCw, Save, Trash2 } from "lucide-react";
+import { ArrowLeft, BarChart3, Copy, Download, ExternalLink, Pencil, RefreshCw, Save, Trash2 } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -11,14 +11,22 @@ import { Label } from "@/components/ui/label";
 import { getDeviceId } from "@/lib/device-id";
 import { trackedDestinationSchema } from "@/lib/link-destination";
 import { deleteDeviceLink, listDeviceLinks, updateDeviceLinkDestination } from "@/lib/links.functions";
+import { downloadScanCsv, scanDateWindow, type ScanPeriod } from "@/lib/scan-analytics";
+
+const periods: { value: ScanPeriod; label: string }[] = [
+  { value: "today", label: "Today" },
+  { value: "7days", label: "Last 7 days" },
+  { value: "30days", label: "Last 30 days" },
+  { value: "all", label: "All time" },
+];
 
 export const Route = createFileRoute("/scans")({
   head: () => ({
     meta: [
       { title: "Scan Dashboard — Pixel Tag" },
-      { name: "description", content: "See how many times your tracked Pixel Tag QR codes were scanned, by country and device. No account needed." },
+      { name: "description", content: "Filter your Pixel Tag QR scans by date, compare countries and devices, and export scan records to CSV. No account needed." },
       { property: "og:title", content: "Scan Dashboard — Pixel Tag" },
-      { property: "og:description", content: "Track QR code scans by country and device, with no sign-up." },
+      { property: "og:description", content: "Filter QR scans by date and export country and device analytics to CSV, with no sign-up." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex" },
@@ -29,6 +37,8 @@ export const Route = createFileRoute("/scans")({
 
 function ScansPage() {
   const [deviceId, setDeviceId] = useState("");
+  const [period, setPeriod] = useState<ScanPeriod>("all");
+  const [dateWindow, setDateWindow] = useState<{ since?: string; until?: string }>({});
   useEffect(() => setDeviceId(getDeviceId()), []);
   const list = useServerFn(listDeviceLinks);
   const remove = useServerFn(deleteDeviceLink);
@@ -38,8 +48,8 @@ function ScansPage() {
   const [savingDestination, setSavingDestination] = useState(false);
   const qc = useQueryClient();
   const query = useQuery({
-    queryKey: ["device-links", deviceId],
-    queryFn: () => list({ data: { deviceId } }),
+    queryKey: ["device-links", deviceId, dateWindow],
+    queryFn: () => list({ data: { deviceId, ...dateWindow } }),
     enabled: !!deviceId,
   });
   const origin = typeof window !== "undefined" ? window.location.origin : "";
@@ -77,6 +87,9 @@ function ScansPage() {
 
   const links = query.data ?? [];
   const totalScans = links.reduce((sum, l) => sum + l.total, 0);
+  const records = links.flatMap((link) => link.records);
+  const selectedLabel = periods.find((option) => option.value === period)?.label ?? "All time";
+  const refresh = () => setDateWindow(scanDateWindow(period));
 
   return (
     <main className="mx-auto w-full max-w-5xl overflow-x-clip px-4 py-8 sm:px-6">
@@ -84,7 +97,7 @@ function ScansPage() {
         <Link to="/" className="inline-flex min-w-0 items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground">
           <ArrowLeft className="size-4 shrink-0" /> Back to generator
         </Link>
-        <Button variant="soft" size="sm" onClick={() => query.refetch()} disabled={query.isFetching}>
+        <Button variant="soft" size="sm" onClick={refresh} disabled={query.isFetching}>
           <RefreshCw className={`size-4 ${query.isFetching ? "animate-spin" : ""}`} /> Refresh
         </Button>
       </div>
@@ -94,10 +107,34 @@ function ScansPage() {
         Tracked codes made on this device. No account — your links are tied to this browser, so clearing site data hides them.
       </p>
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        <Stat label="Tracked links" value={links.length} />
-        <Stat label="Total scans" value={totalScans} />
+      <div className="mt-6 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+        <div className="min-w-0">
+          <p id="scan-period-label" className="mb-2 text-sm font-medium text-foreground">Scan period</p>
+          <div role="group" aria-labelledby="scan-period-label" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {periods.map((option) => (
+              <Button key={option.value} size="sm" variant={period === option.value ? "default" : "outline"}
+                aria-pressed={period === option.value}
+                onClick={() => { setPeriod(option.value); setDateWindow(scanDateWindow(option.value)); }}>
+                {option.label}
+              </Button>
+            ))}
+          </div>
+        </div>
+        <Button variant="soft" size="sm" disabled={query.isFetching || query.isError || records.length === 0}
+          onClick={() => { void downloadScanCsv(records, `pixel-tag-scans-${period}.csv`).catch(() => toast.error("Could not download scans")); }}>
+          <Download className="size-4" /> Export CSV
+        </Button>
       </div>
+      <p className="mt-3 text-xs text-muted-foreground">{selectedLabel} · Dates follow your local timezone · CSV timestamps use UTC</p>
+
+      <div className="mt-6 grid gap-3 sm:grid-cols-2" aria-busy={query.isFetching}>
+        <Stat label="Tracked links" value={links.length} />
+        <Stat label={`Scans · ${selectedLabel}`} value={totalScans} />
+      </div>
+
+      {!query.isFetching && !query.isError && links.length > 0 && totalScans === 0 && (
+        <p className="mt-4 text-sm text-muted-foreground">No scans in this period.</p>
+      )}
 
       <div className="mt-8 grid gap-4">
         {query.isLoading || !deviceId ? (
@@ -125,7 +162,7 @@ function ScansPage() {
                     </a>
                     <p className="mt-1 text-xs text-muted-foreground">
                       Created {new Date(link.created_at).toLocaleDateString()}
-                      {link.lastScan ? ` · Last scan ${new Date(link.lastScan).toLocaleString()}` : " · Not scanned yet"}
+                        {link.lastScan ? ` · Last scan in period ${new Date(link.lastScan).toLocaleString()}` : " · No scans in this period"}
                     </p>
                   </div>
                   <div className="text-right">

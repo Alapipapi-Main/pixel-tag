@@ -3,6 +3,7 @@
 Numbered update sequence, continuing across sessions. Show only a few numbers at a time in chat; when the visible batch is exhausted, propose/request the next batch from the user.
 
 ## Up next (not yet shown or done)
+- 13 (small): Scan analytics CSV export and date filters — IN PROGRESS
 - 10 (medium): QR readability checker — DONE
 - 11 (medium): Batch styling improvements — DONE
 - 12 (medium): Edit tracked destinations — DONE

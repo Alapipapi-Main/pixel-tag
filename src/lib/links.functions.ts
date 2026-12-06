@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { destinationUpdate, trackedDestinationSchema } from "./link-destination";
+import type { ScanRecord } from "./scan-analytics";
 
 const deviceSchema = z.string().uuid();
 const slugSchema = z.string().regex(/^[A-Za-z0-9]{6,20}$/);
@@ -52,26 +53,41 @@ export const createShortLink = createServerFn({ method: "POST" })
   });
 
 export const listDeviceLinks = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ deviceId: deviceSchema }).parse(input))
+  .inputValidator((input: unknown) => z.object({
+    deviceId: deviceSchema,
+    since: z.string().datetime().optional(),
+    until: z.string().datetime().optional(),
+  }).parse(input))
   .handler(async ({ data }) => {
     const db = await admin();
     const { data: links, error } = await db
       .from("short_links")
       .select("slug, destination, label, created_at")
       .eq("device_id", data.deviceId)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .limit(200);
     if (error) throw new Error("Could not load links");
     const slugs = (links ?? []).map((l) => l.slug);
-    const scans = slugs.length
-      ? ((
-          await db
-            .from("link_scans")
-            .select("slug, scanned_at, country, device")
-            .in("slug", slugs)
-            .order("scanned_at", { ascending: false })
-            .limit(5000)
-        ).data ?? [])
-      : [];
+    const scans: ScanRecord[] = [];
+    const until = data.until ?? new Date().toISOString();
+    // The Data API caps each response. Read every page, scoped to owned slugs,
+    // so totals and CSV exports never silently lose older scans.
+    if (slugs.length) {
+      for (let offset = 0; ; offset += 1000) {
+        let request = db.from("link_scans")
+          .select("slug, scanned_at, country, device")
+          .in("slug", slugs)
+          .lte("scanned_at", until)
+          .order("scanned_at", { ascending: false })
+          .order("id", { ascending: false })
+          .range(offset, offset + 999);
+        if (data.since) request = request.gte("scanned_at", data.since);
+        const { data: page, error: scanError } = await request;
+        if (scanError) throw new Error("Could not load scans");
+        scans.push(...(page ?? []));
+        if ((page?.length ?? 0) < 1000) break;
+      }
+    }
     return (links ?? []).map((link) => {
       const own = scans.filter((s) => s.slug === link.slug);
       const tally = (key: "country" | "device") => {
@@ -88,6 +104,7 @@ export const listDeviceLinks = createServerFn({ method: "POST" })
       return {
         ...link,
         total: own.length,
+        records: own,
         lastScan: own[0]?.scanned_at ?? null,
         countries: tally("country"),
         devices: tally("device"),
