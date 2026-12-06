@@ -18,3 +18,4 @@
 - Keep readability color and payload checks in src/lib/qr-readability.ts with a lazy-loaded browser decoder; inspect complete rendered images and gate image exports through one warning confirmation to avoid inconsistent safety checks.
 
 - Share logo and frame rendering in src/lib/qr-render.ts between individual and batch exports; keep batch styling in local state independent of main styling and key completed archives by batch inputs and style to prevent stale downloads.
+- Count a tracked scan only from the POST the scan page (src/lib/scan-page.ts) sends from a visible browser tab; GET on /r/$slug never writes, because scanner and chat apps fetch links for previews before anyone opens them.
