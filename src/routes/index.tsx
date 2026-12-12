@@ -589,8 +589,18 @@ function PixelTagHome() {
           <section className="grid w-full min-w-0 grid-cols-1 items-center gap-5 py-3 sm:gap-6 sm:py-5">
             <BrandPanel />
 
+            <HistoryPanel
+              history={history}
+              onRestore={restoreHistory}
+              onRemove={(id) => saveHistory(history.filter((item) => item.id !== id))}
+              onClearAll={() => {
+                saveHistory([]);
+                showToast("History cleared");
+              }}
+            />
+
             <div ref={generatorRef} className="@container/generator min-w-0 scroll-mt-4 animate-soft-in rounded-2xl border border-border/80 bg-card/90 p-3 shadow-soft backdrop-blur-xl sm:p-4 lg:p-5">
-              <div className="grid min-w-0 gap-4 @min-[52rem]/generator:grid-cols-[minmax(0,1fr)_22rem]">
+              <div className="grid min-w-0 gap-4">
                 <section className="@container/editor min-w-0 rounded-2xl border border-border/80 bg-surface-strong/80 p-4 sm:p-5">
                   <div className="mb-5 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
                     <div className="min-w-0">
@@ -848,15 +858,6 @@ function PixelTagHome() {
               </div>
             </div>
 
-            <HistoryPanel
-              history={history}
-              onRestore={restoreHistory}
-              onRemove={(id) => saveHistory(history.filter((item) => item.id !== id))}
-              onClearAll={() => {
-                saveHistory([]);
-                showToast("History cleared");
-              }}
-            />
           </section>
 
           <BatchGenerator />
@@ -1297,7 +1298,7 @@ function PreviewPanel({
   readability: ReadabilityReport | null;
 }) {
   return (
-    <aside className="@min-[52rem]/generator:sticky @min-[52rem]/generator:top-4 min-w-0 self-start rounded-2xl border border-border/80 bg-surface-strong/90 p-4 sm:p-5">
+    <aside className="min-w-0 rounded-2xl border border-border/80 bg-surface-strong/90 p-4 sm:p-5">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-brand">Preview</p>
