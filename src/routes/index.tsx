@@ -585,23 +585,12 @@ function PixelTagHome() {
       <div className="min-h-screen overflow-x-clip bg-page-gradient text-foreground">
         <SiteHeader theme={theme} onThemeToggle={toggleTheme} />
 
-        <main className="mx-auto flex w-full max-w-[1600px] flex-col items-center px-4 pb-10 pt-5 sm:px-6 lg:px-8">
-          <section className="grid w-full min-w-0 grid-cols-1 items-center gap-8 py-6">
-            <div className="min-w-0 space-y-6">
-              <BrandPanel />
-              <HistoryPanel
-                history={history}
-                onRestore={restoreHistory}
-                onRemove={(id) => saveHistory(history.filter((item) => item.id !== id))}
-                onClearAll={() => {
-                  saveHistory([]);
-                  showToast("History cleared");
-                }}
-              />
-            </div>
+        <main className="mx-auto flex w-full max-w-[1120px] flex-col items-center px-4 pb-10 pt-3 sm:px-6 sm:pt-5 lg:px-8">
+          <section className="grid w-full min-w-0 grid-cols-1 items-center gap-5 py-3 sm:gap-6 sm:py-5">
+            <BrandPanel />
 
             <div ref={generatorRef} className="@container/generator min-w-0 scroll-mt-4 animate-soft-in rounded-2xl border border-border/80 bg-card/90 p-3 shadow-soft backdrop-blur-xl sm:p-4 lg:p-5">
-              <div className="grid min-w-0 gap-4">
+              <div className="grid min-w-0 gap-4 @min-[52rem]/generator:grid-cols-[minmax(0,1fr)_22rem]">
                 <section className="@container/editor min-w-0 rounded-2xl border border-border/80 bg-surface-strong/80 p-4 sm:p-5">
                   <div className="mb-5 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
                     <div className="min-w-0">
@@ -858,6 +847,16 @@ function PixelTagHome() {
                 />
               </div>
             </div>
+
+            <HistoryPanel
+              history={history}
+              onRestore={restoreHistory}
+              onRemove={(id) => saveHistory(history.filter((item) => item.id !== id))}
+              onClearAll={() => {
+                saveHistory([]);
+                showToast("History cleared");
+              }}
+            />
           </section>
 
           <BatchGenerator />
@@ -908,36 +907,27 @@ function SiteHeader({ theme, onThemeToggle }: { theme: ThemeMode; onThemeToggle:
 
 function BrandPanel() {
   return (
-    <section className="animate-soft-in space-y-6 text-center">
-      <div className="mx-auto flex size-24 items-center justify-center rounded-3xl bg-brand-gradient p-2 shadow-brand sm:size-28">
-        <img
-          src={pixeltagLogo}
-          alt="Pixel Tag QR code generator mark"
-          width={1024}
-          height={1024}
-          className="size-full rounded-2xl"
-        />
-      </div>
-      <div className="space-y-4">
+    <section className="animate-soft-in space-y-3 text-center sm:space-y-4">
+      <div className="space-y-3">
         <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold text-brand-soft-foreground backdrop-blur">
           <QrCode className="size-4" /> Instant QR studio
         </div>
-        <h1 className="mx-auto max-w-2xl font-display text-4xl font-bold leading-[1.08] text-foreground sm:text-6xl">
+        <h1 className="mx-auto max-w-2xl font-display text-3xl font-bold leading-[1.08] text-foreground sm:text-5xl">
           Pixel-perfect codes, ready before the moment passes.
         </h1>
-        <p className="mx-auto max-w-xl text-base leading-8 text-muted-foreground sm:text-lg">
-          Generate polished QR codes for links, notes, Wi-Fi access, emails, phone numbers, contact cards, SMS, and WhatsApp with precise color and export controls.
+        <p className="mx-auto max-w-xl text-sm leading-6 text-muted-foreground sm:text-base">
+          Paste a link and customize its QR code instantly.
         </p>
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="flex flex-wrap items-center justify-center gap-2">
         {[
           ["8", "QR types"],
           ["PNG", "instant export"],
           ["0", "accounts needed"],
         ].map(([value, label]) => (
-          <div key={label} className="rounded-2xl border border-border bg-surface p-4 backdrop-blur">
-            <p className="font-display text-2xl font-bold text-foreground">{value}</p>
-            <p className="mt-1 text-xs font-semibold uppercase text-muted-foreground">{label}</p>
+          <div key={label} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 backdrop-blur">
+            <p className="font-display text-sm font-bold text-foreground">{value}</p>
+            <p className="text-[0.65rem] font-semibold uppercase text-muted-foreground">{label}</p>
           </div>
         ))}
       </div>
@@ -1307,7 +1297,7 @@ function PreviewPanel({
   readability: ReadabilityReport | null;
 }) {
   return (
-    <aside className="min-w-0 rounded-2xl border border-border/80 bg-surface-strong/90 p-4 sm:p-5">
+    <aside className="@min-[52rem]/generator:sticky @min-[52rem]/generator:top-4 min-w-0 self-start rounded-2xl border border-border/80 bg-surface-strong/90 p-4 sm:p-5">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-brand">Preview</p>
