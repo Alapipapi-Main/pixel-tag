@@ -585,7 +585,7 @@ function PixelTagHome() {
       <div className="min-h-screen overflow-x-clip bg-page-gradient text-foreground">
         <SiteHeader theme={theme} onThemeToggle={toggleTheme} />
 
-        <main className="mx-auto flex w-full max-w-[1120px] flex-col items-center px-4 pb-10 pt-3 sm:px-6 sm:pt-5 lg:px-8">
+        <main className="mx-auto flex w-full max-w-[960px] flex-col items-center px-4 pb-10 pt-3 sm:px-6 sm:pt-5 lg:px-8">
           <section className="grid w-full min-w-0 grid-cols-1 items-center gap-5 py-3 sm:gap-6 sm:py-5">
             <BrandPanel />
 
@@ -599,9 +599,9 @@ function PixelTagHome() {
               }}
             />
 
-            <div ref={generatorRef} className="@container/generator min-w-0 scroll-mt-4 animate-soft-in rounded-2xl border border-border/80 bg-card/90 p-3 shadow-soft backdrop-blur-xl sm:p-4 lg:p-5">
+            <div ref={generatorRef} className="@container/generator min-w-0 scroll-mt-4 animate-soft-in rounded-xl border border-border bg-card p-3 sm:p-5">
               <div className="grid min-w-0 gap-4">
-                <section className="@container/editor min-w-0 rounded-2xl border border-border/80 bg-surface-strong/80 p-4 sm:p-5">
+                <section className="@container/editor min-w-0">
                   <div className="mb-5 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-brand">Generator</p>
@@ -645,7 +645,7 @@ function PixelTagHome() {
                     <QrFields qrType={qrType} form={form} updateForm={updateForm} />
 
                     {qrType === "url" && (
-                      <div className="rounded-2xl border border-border bg-surface p-4">
+                      <div className="border-t border-border pt-5">
                         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                           <div className="min-w-0">
                             <Label htmlFor="track-scans" className="flex items-center gap-2 text-base font-semibold">
@@ -685,7 +685,7 @@ function PixelTagHome() {
                       />
                     </div>
 
-                    <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5">
+                    <div className="border-t border-border pt-5">
                       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                         <Label htmlFor="qr-code-size" className="text-base font-semibold">
                           QR Code Size
@@ -711,7 +711,7 @@ function PixelTagHome() {
                       </div>
                     </div>
 
-                    <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5">
+                    <div className="border-t border-border pt-5">
                       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                         <span className="text-base font-semibold">QR Quality</span>
                         <span className="shrink-0 text-xs text-muted-foreground sm:text-sm">
@@ -738,7 +738,7 @@ function PixelTagHome() {
                       </div>
                     </div>
 
-                    <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5">
+                    <div className="border-t border-border pt-5">
                       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                         <span className="text-base font-semibold">Center logo</span>
                         {logoDataUrl ? (
@@ -777,7 +777,7 @@ function PixelTagHome() {
                       </p>
                     </div>
 
-                    <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5">
+                    <div className="border-t border-border pt-5">
                       <span className="text-base font-semibold">Frame</span>
                       <div className="mt-3 grid grid-cols-2 gap-2 @min-[28rem]/editor:grid-cols-4" role="radiogroup" aria-label="Frame style">
                         {frameStyles.map((item) => (
@@ -879,7 +879,7 @@ function SiteHeader({ theme, onThemeToggle }: { theme: ThemeMode; onThemeToggle:
           alt=""
           width={1024}
           height={1024}
-          className="size-11 shrink-0 rounded-xl shadow-brand"
+          className="size-11 shrink-0 rounded-lg"
         />
         <div className="min-w-0">
           <p className="truncate font-display text-lg font-bold leading-none text-foreground">Pixel Tag</p>
@@ -908,29 +908,14 @@ function SiteHeader({ theme, onThemeToggle }: { theme: ThemeMode; onThemeToggle:
 
 function BrandPanel() {
   return (
-    <section className="animate-soft-in space-y-3 text-center sm:space-y-4">
-      <div className="space-y-3">
-        <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold text-brand-soft-foreground backdrop-blur">
-          <QrCode className="size-4" /> Instant QR studio
-        </div>
-        <h1 className="mx-auto max-w-2xl font-display text-3xl font-bold leading-[1.08] text-foreground sm:text-5xl">
-          Pixel-perfect codes, ready before the moment passes.
+    <section className="animate-soft-in space-y-2 text-center sm:space-y-3">
+      <div className="space-y-2">
+        <h1 className="mx-auto max-w-2xl font-display text-3xl font-bold leading-[1.08] text-foreground sm:text-4xl">
+          Create a QR code
         </h1>
         <p className="mx-auto max-w-xl text-sm leading-6 text-muted-foreground sm:text-base">
-          Paste a link and customize its QR code instantly.
+          Add your content, customize it, and download.
         </p>
-      </div>
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        {[
-          ["8", "QR types"],
-          ["PNG", "instant export"],
-          ["0", "accounts needed"],
-        ].map(([value, label]) => (
-          <div key={label} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 backdrop-blur">
-            <p className="font-display text-sm font-bold text-foreground">{value}</p>
-            <p className="text-[0.65rem] font-semibold uppercase text-muted-foreground">{label}</p>
-          </div>
-        ))}
       </div>
     </section>
   );
@@ -1018,7 +1003,7 @@ function QrFields({
               disabled={form.wifiSecurity === "nopass"}
             />
           </FieldShell>
-          <div className="rounded-2xl border border-border bg-surface p-4">
+          <div className="py-1">
             <div className="flex items-center justify-between gap-4">
               <div>
                 <Label htmlFor="wifi-hidden" className="text-sm font-semibold">
@@ -1219,14 +1204,11 @@ function FieldShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-border bg-surface p-4">
+    <div className="py-1">
       <Label
         htmlFor={id}
-        className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground"
+        className="mb-2 flex items-center gap-2 text-sm font-semibold text-foreground"
       >
-        <span className="flex size-8 items-center justify-center rounded-lg bg-brand-soft text-brand-soft-foreground">
-          {icon}
-        </span>
         {label}
       </Label>
       {children}
@@ -1249,14 +1231,11 @@ function ColorControl({
   const hexInputId = `${inputId}-hex`;
 
   return (
-    <div className="rounded-2xl border border-border bg-surface p-4">
+    <div>
       <Label
         htmlFor={inputId}
-        className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground"
+        className="mb-2 flex items-center gap-2 text-sm font-semibold text-foreground"
       >
-        <span className="flex size-8 items-center justify-center rounded-lg bg-brand-soft text-brand-soft-foreground">
-          {icon}
-        </span>
         {label}
       </Label>
       <div className="grid min-w-0 grid-cols-[3.25rem_minmax(0,1fr)] gap-3">
@@ -1298,7 +1277,7 @@ function PreviewPanel({
   readability: ReadabilityReport | null;
 }) {
   return (
-    <aside className="min-w-0 rounded-2xl border border-border/80 bg-surface-strong/90 p-4 sm:p-5">
+    <aside className="min-w-0 border-t border-border pt-5">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-brand">Preview</p>
@@ -1314,14 +1293,14 @@ function PreviewPanel({
         </span>
       </div>
 
-      <div className="mt-6 flex min-h-64 items-center justify-center rounded-3xl border border-border bg-background/70 p-4 shadow-inner sm:min-h-80 sm:p-6">
+      <div className="mt-4 flex min-h-64 items-center justify-center rounded-xl border border-border bg-background p-4 sm:min-h-80 sm:p-6">
         {qrDataUrl ? (
           <img
             key={`${qrPayload}-${qrSize}`}
             src={qrDataUrl}
             alt={`Generated QR code for ${qrType}`}
             width={qrSize}
-            className="animate-soft-in h-auto max-h-[24rem] w-auto max-w-full object-contain rounded-xl shadow-soft"
+            className="animate-soft-in h-auto max-h-[24rem] w-auto max-w-full object-contain rounded-lg"
           />
         ) : (
           <div className="flex flex-col items-center gap-3 text-center text-muted-foreground">
@@ -1593,7 +1572,7 @@ function HistoryPanel({
   onClearAll: () => void;
 }) {
   return (
-    <section className="w-full animate-soft-in rounded-3xl border border-border/80 bg-card/90 p-4 shadow-soft backdrop-blur-xl sm:p-5" aria-label="Recent codes">
+    <section className="w-full animate-soft-in border-y border-border py-4" aria-label="Recent codes">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
         <div className="min-w-0">
           <h2 className="flex items-center gap-2 font-display text-lg font-bold text-foreground">
@@ -1615,7 +1594,7 @@ function HistoryPanel({
       ) : (
         <ul className="mt-4 grid max-h-80 gap-3 overflow-y-auto overscroll-contain pr-1 sm:grid-cols-2">
           {history.map((entry) => (
-            <li key={entry.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-border bg-surface p-2.5">
+            <li key={entry.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-border py-2">
               <button type="button" onClick={() => onRestore(entry)} className="shrink-0 rounded-lg" aria-label="Restore this code">
                 <img src={entry.thumb} alt="" width={96} height={96} className="size-24 rounded-lg object-contain" />
               </button>

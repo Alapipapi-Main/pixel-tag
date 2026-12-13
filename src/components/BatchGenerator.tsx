@@ -90,7 +90,7 @@ export function BatchGenerator() {
   };
 
   return (
-    <section aria-label="Batch generator" className="@container/batch w-full animate-soft-in rounded-3xl border border-border/80 bg-card/90 p-4 shadow-soft backdrop-blur-xl sm:p-6">
+    <section aria-label="Batch generator" className="@container/batch w-full animate-soft-in border-t border-border py-6">
       <div className="grid gap-5">
         <div className="min-w-0 space-y-2">
           <p className="text-sm font-semibold text-brand">Batch</p>
@@ -126,7 +126,7 @@ export function BatchGenerator() {
           {hasFiles && (
             <>
               <BatchStyleControls style={style} onChange={setStyle} />
-              <div className="rounded-2xl border border-border bg-surface p-4">
+              <div className="border-t border-border pt-4">
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
                   <p className="text-sm font-semibold">Example preview</p>
                   <span className="rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground">Sample only</span>

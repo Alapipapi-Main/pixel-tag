@@ -118,11 +118,8 @@
   --sidebar-accent-foreground: oklch(0.2 0.04 240);
   --sidebar-border: oklch(0.88 0.023 238);
   --sidebar-ring: oklch(0.63 0.19 244);
-  --gradient-page:
-    radial-gradient(circle at 15% 20%, color-mix(in oklch, var(--brand-soft) 56%, transparent), transparent 28rem),
-    radial-gradient(circle at 84% 12%, color-mix(in oklch, var(--glow) 42%, transparent), transparent 24rem),
-    linear-gradient(180deg, var(--background), color-mix(in oklch, var(--secondary) 74%, var(--background)) 78%);
-  --gradient-brand: linear-gradient(135deg, oklch(0.57 0.245 260), oklch(0.74 0.155 192));
+  --gradient-page: var(--background);
+  --gradient-brand: var(--brand);
 }
 
 .dark {
@@ -168,11 +165,8 @@
   --sidebar-accent-foreground: oklch(0.96 0.014 214);
   --sidebar-border: oklch(1 0 0 / 14%);
   --sidebar-ring: oklch(0.72 0.16 206);
-  --gradient-page:
-    radial-gradient(circle at 14% 18%, color-mix(in oklch, var(--brand) 24%, transparent), transparent 27rem),
-    radial-gradient(circle at 82% 10%, color-mix(in oklch, var(--glow) 22%, transparent), transparent 23rem),
-    linear-gradient(180deg, var(--background), oklch(0.12 0.03 252) 82%);
-  --gradient-brand: linear-gradient(135deg, oklch(0.58 0.245 260), oklch(0.78 0.16 190));
+  --gradient-page: var(--background);
+  --gradient-brand: var(--brand);
 }
 
 @media (prefers-color-scheme: dark) {
