@@ -92,7 +92,7 @@ function ScansPage() {
   const refresh = () => setDateWindow(scanDateWindow(period));
 
   return (
-    <main className="mx-auto w-full max-w-[1600px] overflow-x-clip px-4 py-8 sm:px-6">
+    <main className="mx-auto w-full max-w-[1920px] overflow-x-clip px-4 py-8 sm:px-3">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
         <Link to="/" className="inline-flex min-w-0 items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground">
           <ArrowLeft className="size-4 shrink-0" /> Back to generator
