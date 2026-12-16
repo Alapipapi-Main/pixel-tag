@@ -585,7 +585,7 @@ function PixelTagHome() {
       <div className="min-h-screen overflow-x-clip bg-page-gradient text-foreground">
         <SiteHeader theme={theme} onThemeToggle={toggleTheme} />
 
-        <main className="mx-auto flex w-full max-w-[960px] flex-col items-center px-4 pb-10 pt-3 sm:px-6 sm:pt-5 lg:px-8">
+        <main className="mx-auto flex w-full max-w-[1600px] flex-col items-center px-4 pb-10 pt-3 sm:px-6 sm:pt-5">
           <section className="grid w-full min-w-0 grid-cols-1 items-center gap-5 py-3 sm:gap-6 sm:py-5">
             <BrandPanel />
 
