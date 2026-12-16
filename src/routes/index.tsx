@@ -585,7 +585,7 @@ function PixelTagHome() {
       <div className="min-h-screen overflow-x-clip bg-page-gradient text-foreground">
         <SiteHeader theme={theme} onThemeToggle={toggleTheme} />
 
-        <main className="mx-auto flex w-full max-w-[1920px] flex-col items-center px-4 pb-10 pt-3 sm:px-3 sm:pt-5">
+        <main className="mx-auto flex w-full max-w-[1920px] flex-col items-center px-4 pb-10 pt-3 sm:px-2 sm:pt-5">
           <section className="grid w-full min-w-0 grid-cols-1 items-center gap-5 py-3 sm:gap-6 sm:py-5">
             <BrandPanel />
 
@@ -872,7 +872,7 @@ function PixelTagHome() {
 
 function SiteHeader({ theme, onThemeToggle }: { theme: ThemeMode; onThemeToggle: () => void }) {
   return (
-    <header className="mx-auto grid w-full max-w-[1920px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 sm:flex sm:justify-between sm:px-3">
+    <header className="mx-auto grid w-full max-w-[1920px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 sm:flex sm:justify-between sm:px-2">
       <a href="/" className="flex min-w-0 items-center gap-3" aria-label="Pixel Tag home">
         <img
           src={pixeltagLogo}
@@ -1319,7 +1319,7 @@ function PreviewPanel({
 
 function SiteFooter() {
   return (
-    <footer className="mx-auto flex w-full max-w-[1920px] flex-col items-center justify-between gap-4 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:px-3">
+    <footer className="mx-auto flex w-full max-w-[1920px] flex-col items-center justify-between gap-4 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:px-2">
       <div className="flex items-center gap-2">
         <img
           src={pixeltagLogo}
